@@ -71,21 +71,14 @@
      margin-bottom: 9px;
 }
 
-.sub-text{
-    color: #666666;
-    font-weight: 400;
-    font-size: 14px;
-    margin-top: -9px;
-    margin-bottom: 9px;
+.project + .project {
+    margin-top: 18px;
 }
 
-.SVG{
-    display: block;
-    margin-top: 4px;
-    max-width: 100%;
-    height: auto;
+.project-repo {
+    display: inline-block;
+    margin-top: 8px;
 }
-
 
 .writing-preview {
     font-size: 14px;
@@ -185,11 +178,6 @@
     }
 }
 
-@keyframes bob {
-    from { transform: translateY(0); }
-    to { transform: translateY(-2px); }
-}
-
 .container > * {
     animation: rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
@@ -230,15 +218,8 @@
     transform: translateX(-3px);
 }
 
-.container > .SVG {
-    animation:
-        rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) 300ms both,
-        bob 4s ease-in-out 900ms infinite alternate;
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .container > *,
-    .container > .SVG {
+    .container > * {
         animation: none;
     }
 

@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { projects } from "@/content/projects";
 import { formatPublishedDate, writing } from "@/content/writing";
 
 export default function Home() {
@@ -22,8 +22,21 @@ export default function Home() {
         <a className="link" href="mailto:timi.agbaje.mail@gmail.com">Email</a>
       </nav>
       <h2 className="sub-heading">Projects</h2>
-      <p className="sub-text">Coming soon...</p>
-      <Image width={88} height={100} alt="Projects Under Construction" className="SVG" src="img/building-in-progress-crane-tight.svg" />
+      <section aria-label="Projects" className="writing-preview">
+        {projects.map((project) => (
+          <article key={project.name} className="project">
+            <h3 className="writing-title">
+              <a href={project.url} target="_blank" rel="noopener noreferrer">{project.name}</a>
+            </h3>
+            <p className="writing-date">{project.description}</p>
+            {project.repo && (
+              <a className="link project-repo" href={project.repo} target="_blank" rel="noopener noreferrer">
+                Source on GitHub <span className="arrow" aria-hidden="true">→</span>
+              </a>
+            )}
+          </article>
+        ))}
+      </section>
       <h2 className="sub-heading">Writing</h2>
       <section aria-label="Latest writing" className="writing-preview">
         <article>
