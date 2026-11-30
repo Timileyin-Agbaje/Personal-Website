@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { formatPublishedDate, writing } from "@/content/writing";
 
 export const metadata: Metadata = {
@@ -17,7 +18,9 @@ export default function WritingPage() {
           <li key={post.slug}>
             <article>
               <h2 className="writing-title">
-                <Link href={`/writing/${post.slug}`}>{post.title}</Link>
+                <ViewTransition name={`post-title-${post.slug}`}>
+                  <Link href={`/writing/${post.slug}`}>{post.title}</Link>
+                </ViewTransition>
               </h2>
               <p className="writing-date">{formatPublishedDate(post.publishedAt)}</p>
             </article>

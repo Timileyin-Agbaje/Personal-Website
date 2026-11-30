@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { projects } from "@/content/projects";
+import { ViewTransition } from "react";
+import { ProjectLink } from "@/components/project-link";
+import { now, projects } from "@/content/projects";
 import { formatPublishedDate, writing } from "@/content/writing";
 
 export default function Home() {
@@ -21,12 +23,17 @@ export default function Home() {
         <a className="link" href="https://github.com/Timileyin-Agbaje" target="_blank" rel="noopener noreferrer">Github</a>
         <a className="link" href="mailto:timi.agbaje.mail@gmail.com">Email</a>
       </nav>
+      <p className="now">
+        <span className="now-dot" aria-hidden="true" />
+        <span className="now-label">Now</span>
+        <span>{now}</span>
+      </p>
       <h2 className="sub-heading">Projects</h2>
       <section aria-label="Projects" className="writing-preview">
         {projects.map((project) => (
           <article key={project.name} className="project">
             <h3 className="writing-title">
-              <a href={project.url} target="_blank" rel="noopener noreferrer">{project.name}</a>
+              <ProjectLink project={project} />
             </h3>
             <p className="writing-date">{project.description}</p>
             {project.repo && (
@@ -41,7 +48,9 @@ export default function Home() {
       <section aria-label="Latest writing" className="writing-preview">
         <article>
           <h3 className="writing-title">
-            <Link href={`/writing/${latestPost.slug}`}>{latestPost.title}</Link>
+            <ViewTransition name={`post-title-${latestPost.slug}`}>
+              <Link href={`/writing/${latestPost.slug}`}>{latestPost.title}</Link>
+            </ViewTransition>
           </h3>
           <p className="writing-date">{formatPublishedDate(latestPost.publishedAt)}</p>
         </article>

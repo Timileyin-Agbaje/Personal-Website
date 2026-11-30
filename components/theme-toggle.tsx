@@ -32,6 +32,15 @@ export function ThemeToggle() {
   const cordRef = useRef<HTMLButtonElement>(null);
   const beadRef = useRef<HTMLSpanElement>(null);
 
+  // Swap the browser-tab icon to match: a light tile on light, a dark tile on dark.
+  useEffect(() => {
+    if (theme === null) return;
+    document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]').forEach((link) => {
+      link.type = "image/png";
+      link.href = `/icons/favicon-${theme}.png`;
+    });
+  }, [theme]);
+
   // Follow the system setting until the visitor picks a theme themselves.
   useEffect(() => {
     const media = matchMedia("(prefers-color-scheme: dark)");
@@ -72,7 +81,12 @@ export function ThemeToggle() {
     const x = bead.left + bead.width / 2;
     const y = bead.top + bead.height / 2;
     const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    // The class scopes the circular-reveal CSS to theme switches, so page
+    // navigations keep their own view transitions.
+    const root = document.documentElement;
+    root.classList.add("theme-switching");
     const transition = document.startViewTransition(apply);
+    transition.finished.finally(() => root.classList.remove("theme-switching"));
     transition.ready.then(() => {
       document.documentElement.animate(
         {

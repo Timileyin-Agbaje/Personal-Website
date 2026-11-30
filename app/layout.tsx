@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { themeScript } from "@/components/theme-script";
+import { SiteFooter } from "@/components/site-footer";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 const person = {
@@ -105,7 +106,9 @@ export default function RootLayout({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
         <Analytics />
         <SpeedInsights />
-        {children}</body>
+        {children}
+        <SiteFooter />
+      </body>
     </html>
   );
 }

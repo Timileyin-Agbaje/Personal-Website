@@ -30,6 +30,9 @@
     --cord: #9a9a9a;
     --bead: #1c1c1c;
     --bead-glow: transparent;
+    --line: #e6e6e6;
+    --shadow: rgba(0, 0, 0, 0.18);
+    --now: #2f9e5b;
 }
 
 :root[data-theme="dark"] {
@@ -42,6 +45,9 @@
     --cord: #5c5a57;
     --bead: #f1dfb8;
     --bead-glow: rgba(241, 223, 184, 0.35);
+    --line: #2a2928;
+    --shadow: rgba(0, 0, 0, 0.6);
+    --now: #5fcf8a;
 }
 
 /* Without JavaScript, follow the system setting. */
@@ -56,6 +62,9 @@
         --cord: #5c5a57;
         --bead: #f1dfb8;
         --bead-glow: rgba(241, 223, 184, 0.35);
+        --line: #2a2928;
+        --shadow: rgba(0, 0, 0, 0.6);
+        --now: #5fcf8a;
     }
 }
 
@@ -63,6 +72,7 @@ html,
 body {
     background: var(--bg);
     color: var(--fg);
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
 }
 
 /* The theme toggle: a pull cord hanging from the top of the page. */
@@ -149,17 +159,22 @@ body {
 }
 
 /* Let the toggle script drive the circular reveal instead of the default crossfade. */
-::view-transition-old(root),
-::view-transition-new(root) {
+html.theme-switching::view-transition-old(root),
+html.theme-switching::view-transition-new(root) {
     animation: none;
     mix-blend-mode: normal;
+}
+
+/* Page navigations: the page crossfades and post titles morph into place. */
+::view-transition-group(*) {
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .container {
     max-width: 680px;
     margin: 6rem auto;
     padding: 0 1.5rem;
-    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
 }
 
 .heading {
@@ -174,21 +189,21 @@ body {
     font-weight: 400;
 }
 
-.link{
+/* Links keep a faint underline; on hover a darker one draws in from the left. */
+.link {
     color: inherit;
-    text-decoration: underline;
-    text-decoration-color: var(--underline);
-    text-underline-offset: 3px;
+    text-decoration: none;
+    background-image:
+        linear-gradient(var(--strong), var(--strong)),
+        linear-gradient(var(--underline), var(--underline));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 1px, 100% 1px;
 }
 
-.link:hover{
-    text-decoration-color: var(--strong);
-    text-underline-offset: 5px;
-}
-
+.link:hover,
 .link:focus-visible {
-    text-decoration-color: var(--strong);
-    text-underline-offset: 7px;
+    background-size: 100% 1px, 100% 1px;
 }
 
 .links {
@@ -228,15 +243,106 @@ body {
     margin: 0;
 }
 
+/* Titles have no underline until hovered, then one draws in. */
 .writing-title a {
+    display: inline-block;
     color: inherit;
+    text-decoration: none;
+    background-image: linear-gradient(var(--underline), var(--underline));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 1px;
 }
 
 .writing-title a:hover,
 .writing-title a:focus-visible {
-    text-decoration: underline;
-    text-decoration-color: var(--underline);
-    text-underline-offset: 4px;
+    background-size: 100% 1px;
+}
+
+.article-title-text {
+    display: inline-block;
+}
+
+/* "Now" line under the intro, with a softly pulsing dot. */
+.now {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 22px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.now-label {
+    color: var(--fg);
+}
+
+.now-dot {
+    position: relative;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--now);
+}
+
+.now-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--now);
+    animation: now-pulse 2.4s ease-out infinite;
+}
+
+@keyframes now-pulse {
+    from { transform: scale(1); opacity: 0.6; }
+    to { transform: scale(2.8); opacity: 0; }
+}
+
+/* Project preview card that follows the cursor. Mouse users only. */
+.project-preview {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    width: 360px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+    box-shadow: 0 16px 40px -16px var(--shadow);
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.96;
+    transform-origin: 0 0;
+    transition: opacity 180ms ease-out, scale 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.project-preview img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+    .project-preview {
+        display: block;
+    }
+}
+
+.project-preview.is-visible {
+    opacity: 1;
+    scale: 1;
+}
+
+.site-footer {
+    width: 100%;
+    max-width: 680px;
+    margin: auto auto 0;
+    padding: 0 1.5rem 2.5rem;
+    font-size: 13px;
+    color: var(--muted);
 }
 
 .writing-date,
@@ -329,15 +435,7 @@ body {
 
 .link,
 .writing-title a {
-    transition:
-        text-decoration-color 220ms ease-out,
-        text-underline-offset 220ms ease-out;
-}
-
-.writing-title a {
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 2px;
+    transition: background-size 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .arrow {
@@ -363,8 +461,20 @@ body {
     .link,
     .writing-title a,
     .arrow,
-    .theme-cord-bead {
+    .theme-cord-bead,
+    .project-preview {
         transition: none;
+    }
+
+    .now-dot::after {
+        animation: none;
+    }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation-duration: 0s !important;
+        animation-delay: 0s !important;
     }
 
     .theme-cord:hover,
