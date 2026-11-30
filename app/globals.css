@@ -18,6 +18,143 @@
 }
 
 
+/* Theme */
+
+:root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --fg: #000000;
+    --muted: #666666;
+    --underline: #808080;
+    --strong: #1c1c1c;
+    --cord: #9a9a9a;
+    --bead: #1c1c1c;
+    --bead-glow: transparent;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #121212;
+    --fg: #e8e6e3;
+    --muted: #9a9894;
+    --underline: #6e6c69;
+    --strong: #f5f3ef;
+    --cord: #5c5a57;
+    --bead: #f1dfb8;
+    --bead-glow: rgba(241, 223, 184, 0.35);
+}
+
+/* Without JavaScript, follow the system setting. */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        color-scheme: dark;
+        --bg: #121212;
+        --fg: #e8e6e3;
+        --muted: #9a9894;
+        --underline: #6e6c69;
+        --strong: #f5f3ef;
+        --cord: #5c5a57;
+        --bead: #f1dfb8;
+        --bead-glow: rgba(241, 223, 184, 0.35);
+    }
+}
+
+html,
+body {
+    background: var(--bg);
+    color: var(--fg);
+}
+
+/* The theme toggle: a pull cord hanging from the top of the page. */
+
+.theme-cord {
+    position: absolute;
+    top: 0;
+    right: calc(max(0px, (100% - 680px) / 2) + 4px);
+    width: 40px;
+    height: 76px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    transform-origin: 50% 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.theme-cord-line {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 1px;
+    height: 52px;
+    background: var(--cord);
+    transform-origin: 50% 0;
+}
+
+.theme-cord-bead {
+    position: absolute;
+    top: 50px;
+    left: calc(50% - 4.5px);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--bead);
+    box-shadow: 0 0 10px 2px var(--bead-glow);
+    transition: background-color 300ms ease-out, box-shadow 300ms ease-out;
+}
+
+.theme-cord:hover {
+    animation: cord-sway 2.4s ease-in-out infinite;
+}
+
+.theme-cord:focus-visible {
+    outline: none;
+}
+
+.theme-cord:focus-visible .theme-cord-bead {
+    outline: 1px solid var(--fg);
+    outline-offset: 3px;
+}
+
+.theme-cord.is-pulled {
+    animation: none;
+}
+
+.theme-cord.is-pulled .theme-cord-line {
+    animation: cord-stretch 520ms cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+.theme-cord.is-pulled .theme-cord-bead {
+    animation: bead-tug 520ms cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+@keyframes cord-sway {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-2.5deg); }
+    75% { transform: rotate(2.5deg); }
+}
+
+@keyframes cord-stretch {
+    0% { transform: scaleY(1); }
+    30% { transform: scaleY(1.25); }
+    60% { transform: scaleY(0.96); }
+    100% { transform: scaleY(1); }
+}
+
+@keyframes bead-tug {
+    0% { transform: translateY(0); }
+    30% { transform: translateY(13px); }
+    60% { transform: translateY(-2px); }
+    100% { transform: translateY(0); }
+}
+
+/* Let the toggle script drive the circular reveal instead of the default crossfade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
 .container {
     max-width: 680px;
     margin: 6rem auto;
@@ -40,17 +177,17 @@
 .link{
     color: inherit;
     text-decoration: underline;
-    text-decoration-color: #808080;
+    text-decoration-color: var(--underline);
     text-underline-offset: 3px;
 }
 
 .link:hover{
-    text-decoration-color: #1c1c1c;
+    text-decoration-color: var(--strong);
     text-underline-offset: 5px;
 }
 
 .link:focus-visible {
-    text-decoration-color: #1c1c1c;
+    text-decoration-color: var(--strong);
     text-underline-offset: 7px;
 }
 
@@ -98,13 +235,13 @@
 .writing-title a:hover,
 .writing-title a:focus-visible {
     text-decoration: underline;
-    text-decoration-color: #808080;
+    text-decoration-color: var(--underline);
     text-underline-offset: 4px;
 }
 
 .writing-date,
 .article-meta {
-    color: #666666;
+    color: var(--muted);
     font-size: 13px;
     margin: 5px 0 0;
 }
@@ -225,8 +362,15 @@
 
     .link,
     .writing-title a,
-    .arrow {
+    .arrow,
+    .theme-cord-bead {
         transition: none;
+    }
+
+    .theme-cord:hover,
+    .theme-cord.is-pulled .theme-cord-line,
+    .theme-cord.is-pulled .theme-cord-bead {
+        animation: none;
     }
 
     .link:hover .arrow,
