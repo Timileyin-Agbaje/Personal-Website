@@ -1,1 +1,24 @@
 @import "tailwindcss";
+
+/* A soft highlight that travels along the rule above the footer. */
+.footer-line {
+  background: linear-gradient(90deg, #e5e5e5 35%, #404040 50%, #e5e5e5 65%);
+  background-size: 300% 100%;
+  animation: footer-sweep 6s linear infinite;
+}
+
+@keyframes footer-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-line {
+    animation: none;
+    background: #e5e5e5;
+  }
+}
